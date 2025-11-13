@@ -13,5 +13,5 @@ func main() {
 		fmt.Println("Error reading input:", err)
 		return
 	}
-	fmt.Println(command[:len(command)-1],"not found")
+	fmt.Println(command[:len(command)-1]," command not found")
 }
