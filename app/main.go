@@ -18,38 +18,50 @@ const (
 func (b builtin) String() string {
 	return [...]string{"echo", "help", "exit", "type"}[b]
 }
+
 var builtins = map[string]bool{
 	echo.String():  true,
 	exit.String():  true,
 	help.String(): true,
 	type_.String(): true,
 }
+
 func main() {
 	for {
 		fmt.Fprint(os.Stdout, "$ ")
-		command,err := bufio.NewReader(os.Stdin).ReadString('\n')
+		input,err := bufio.NewReader(os.Stdin).ReadString('\n')
 		if err != nil {
 			fmt.Println("Error reading input:", err)
 			return
 		}
 		
-		if strings.TrimSpace(command) == "exit 0"{
+		if strings.TrimSpace(input) == "exit 0"{
 			os.Exit(0)
 		}
 		
-		if containsCommand("echo",command) {
-			fmt.Println(strings.TrimSpace(command[len("echo "):]))
+		if containsCommand("echo",input) {
+			fmt.Println(strings.TrimSpace(input[len("echo "):]))
+			continue
+		}
+
+		if containsCommand("type", input) {
+			command := strings.TrimSpace(input[len("type "):])
+			if builtins[command] {
+				fmt.Printf("%s is a shell builtin\n", command)
+			} else {
+				fmt.Printf("%s not found\n", command)
+			}
 			continue
 		}
 		
-		if containsCommand("help",command){
+		if containsCommand("help",input){
 			fmt.Println("Available commands:")
 			fmt.Println("exit - Exit the shell")
 			fmt.Println("help - Display this help message")
 			continue
 		}
 		
-		println(command[:len(command)-1] + ": command not found")}
+		println(input[:len(input)-1] + ": command not found")}
 }
 
 func HandlerType(command string) builtin {
